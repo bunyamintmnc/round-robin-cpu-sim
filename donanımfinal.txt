@@ -1,0 +1,61 @@
+#include <stdio.h>
+
+int main() {
+    int n = 4;
+    int quantum = 3;
+
+    int gelis[4] = {0, 2, 4, 5};
+    int is_suresi[4] = {7, 4, 1, 4};
+    int kalan[4] = {7, 4, 1, 4};
+    int bekleme[4] = {0, 0, 0, 0};
+    int donus[4] = {0, 0, 0, 0};
+
+    int zaman = 0;
+    int bitti = 0;
+
+    printf("--- ROUND ROBIN SIMULASYONU (Quantum = %d) ---\n\n", quantum);
+
+    while (bitti < n) {
+        int calisan_var_mi = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (gelis[i] <= zaman && kalan[i] > 0) {
+                calisan_var_mi = 1;
+                int baslangic = zaman;
+
+                if (kalan[i] > quantum) {
+                    zaman = zaman + quantum;
+                    kalan[i] = kalan[i] - quantum;
+                } else {
+                    zaman = zaman + kalan[i];
+                    kalan[i] = 0;
+                    bitti++;
+                    donus[i] = zaman - gelis[i];
+                    bekleme[i] = donus[i] - is_suresi[i];
+                }
+
+                printf("[%d - %d] P%d calisti | Kalan sure: %d\n", baslangic, zaman, i + 1, kalan[i]);
+            }
+        }
+
+        if (calisan_var_mi == 0) {
+            printf("[%d - %d] Bos (IDLE)\n", zaman, zaman + 1);
+            zaman++;
+        }
+    }
+
+    float toplam_bekleme = 0;
+    float toplam_donus = 0;
+
+    printf("\nSurec | Gelis | Sure | Bekleme | Donus\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%-4d | %-5d | %-4d | %-7d | %-5d\n", i + 1, gelis[i], is_suresi[i], bekleme[i], donus[i]);
+        toplam_bekleme = toplam_bekleme + bekleme[i];
+        toplam_donus = toplam_donus + donus[i];
+    }
+
+    printf("\nOrtalama Bekleme Suresi: %.2f\n", toplam_bekleme / n);
+    printf("Ortalama Donus Suresi : %.2f\n", toplam_donus / n);
+
+    return 0;
+}
